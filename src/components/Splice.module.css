@@ -1,0 +1,49 @@
+/* A tape splice between takes: a full-bleed leader strip carrying the next
+   section's slate, scrubbed by the scroll that passes through it. */
+
+.splice {
+  position: relative;
+  overflow: clip;
+  background: var(--bg);
+  color: var(--fg);
+  border-block: 1px solid var(--rule);
+  padding-block: clamp(0.6rem, 1.4vw, 0.9rem);
+  z-index: 2;
+}
+
+.strip {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding-right: 1.1rem;
+  font-family: var(--font-machine);
+  font-size: var(--fs-legend);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sub);
+  white-space: nowrap;
+}
+
+.cell b {
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.cell i {
+  display: block;
+  width: 1px;
+  height: 9px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+/* Every fourth slate is a downbeat and takes the accent. */
+.cell[data-accent="1"] b {
+  color: var(--accent);
+}

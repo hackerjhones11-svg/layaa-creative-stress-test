@@ -1,0 +1,72 @@
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  color: #fff;
+  will-change: transform;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* A square marker, not a circle: this is a selection in an editor. */
+.box {
+  width: 13px;
+  height: 13px;
+  border: 1px solid currentColor;
+  transform: translate(-50%, -50%) scale(calc(1 + 0.22 * var(--env)));
+  flex: none;
+  transition:
+    width var(--resp) var(--resp-ease),
+    height var(--resp) var(--resp-ease),
+    border-color var(--resp) var(--resp-ease);
+}
+
+.cursor[data-active="1"] .box {
+  width: 30px;
+  height: 30px;
+}
+
+.cursor[data-pressed="1"] .box {
+  width: 9px;
+  height: 9px;
+}
+
+.box::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 1px;
+  height: 1px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+  opacity: calc(0.3 + 0.7 * var(--env));
+}
+
+.label {
+  font-family: var(--font-machine);
+  font-size: 0.5625rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate(0, -50%);
+  opacity: 0;
+  transition: opacity var(--resp) var(--resp-ease);
+  margin-left: 0.7rem;
+}
+
+.cursor[data-active="1"] .label {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box {
+    transform: translate(-50%, -50%);
+  }
+  .box::after {
+    opacity: 0.8;
+  }
+}

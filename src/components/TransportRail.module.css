@@ -1,0 +1,279 @@
+/* The transport sits above every section in difference blend mode, so it
+   inverts itself against each polarity flip with no JavaScript at all. */
+
+/* The scrim carries the colour of whatever is currently behind the rail, so it
+   is invisible almost all of the time — and it gives the difference-blended
+   contents above it a known ground to invert against, which is what keeps the
+   rail legible when a section heading scrolls underneath. */
+.scrim {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 59;
+  pointer-events: none;
+  background: var(--color-petrol);
+  transition: background-color 140ms linear;
+  /* Fades out at its lower edge so type passing underneath dissolves rather
+     than being sliced in half by a hard boundary. */
+  mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
+}
+
+.rail {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  mix-blend-mode: difference;
+  color: #fff;
+  pointer-events: none;
+}
+
+.row {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 2rem);
+  padding: 0.7rem var(--gutter) 0.55rem;
+}
+
+.mark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 118%;
+  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: inherit;
+  text-decoration: none;
+  line-height: 1;
+  flex: none;
+  transition: letter-spacing var(--resp) var(--resp-ease);
+}
+
+.mark:hover,
+.mark:focus-visible {
+  letter-spacing: 0.16em;
+}
+
+.meters {
+  display: none;
+  align-items: baseline;
+  gap: 1.1rem;
+  flex: none;
+}
+
+.counter,
+.bpm {
+  font-size: var(--fs-legend);
+  letter-spacing: 0.12em;
+  opacity: 0.88;
+}
+
+/* Opacities here were measured against the ground, not eyeballed: below ~0.8
+   these 11px labels drop under 4.5:1. */
+.bpm em {
+  font-style: normal;
+  margin-left: 0.35em;
+  opacity: 0.8;
+}
+
+/* Sixteen ticks and a lit block that steps across them, once per bar. */
+.strip {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 2px;
+  flex: 1 1 auto;
+  height: 10px;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.strip i {
+  background: currentColor;
+  opacity: 0.2;
+}
+
+.strip i[data-beat="1"] {
+  opacity: 0.42;
+}
+
+.step {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 0;
+  width: calc((100% - 15 * 2px) / 16);
+  background: currentColor;
+  opacity: calc(0.55 + 0.45 * var(--env));
+  will-change: transform;
+}
+
+.sound {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+  background: none;
+  border: 0;
+  padding: 0.35rem 0;
+  cursor: pointer;
+  color: inherit;
+  font-family: var(--font-machine);
+  font-size: var(--fs-legend);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.88;
+  transition: opacity var(--resp) var(--resp-ease);
+}
+
+.sound:hover,
+.sound:focus-visible {
+  opacity: 1;
+}
+
+.sound[data-on="1"] {
+  opacity: 1;
+}
+
+/* The state is named, not implied: "Click / off" reads as a state, where a
+   bare "Sound off" reads ambiguously as an instruction. */
+.soundLabel em {
+  font-style: normal;
+  margin-left: 0.5em;
+  opacity: 0.82;
+}
+
+.sound[data-on="1"] .soundLabel em {
+  opacity: 1;
+}
+
+.soundDot {
+  width: 9px;
+  height: 9px;
+  border: 1px solid currentColor;
+  flex: none;
+}
+
+.soundDot[data-on="1"] {
+  background: currentColor;
+  opacity: calc(0.45 + 0.55 * var(--env));
+}
+
+/* The playhead track doubles as the section navigation. */
+.track {
+  position: relative;
+  height: 1px;
+  margin-inline: var(--gutter);
+  background: color-mix(in srgb, currentColor 26%, transparent);
+  pointer-events: auto;
+}
+
+.progress {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--playhead, 0) * 100%);
+  background: currentColor;
+}
+
+.progress::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: currentColor;
+}
+
+.marker {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  background: none;
+  border: 0;
+  padding: 0.55rem 0.5rem 0.9rem;
+  cursor: pointer;
+  color: inherit;
+  display: block;
+}
+
+.markerTick {
+  display: block;
+  width: 1px;
+  height: 6px;
+  margin-inline: auto;
+  background: currentColor;
+  opacity: 0.45;
+  transition: height var(--resp) var(--resp-ease), opacity var(--resp) var(--resp-ease);
+}
+
+.marker:hover .markerTick,
+.marker:focus-visible .markerTick,
+.marker[data-active="1"] .markerTick {
+  height: 11px;
+  opacity: 1;
+}
+
+.markerLabel {
+  display: none;
+}
+
+.marker:first-child .markerLabel {
+  transform: translateX(0);
+}
+
+@media (min-width: 900px) {
+  .meters {
+    display: flex;
+  }
+
+  .row {
+    padding-block: 0.85rem 0.7rem;
+  }
+
+  /* Only the marker you are on, or pointing at, names itself. Six permanent
+     labels turned the top of every section into a collision zone. */
+  .markerLabel {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.5625rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity var(--resp) var(--resp-ease);
+  }
+
+  .markerLabel em {
+    font-style: normal;
+    margin-left: 0.5em;
+    opacity: 0.6;
+  }
+
+  .marker:hover .markerLabel,
+  .marker:focus-visible .markerLabel,
+  .marker[data-active="1"] .markerLabel {
+    opacity: 1;
+  }
+
+  .marker:last-child .markerLabel {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+
+  .marker:first-child .markerLabel {
+    left: 0;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step,
+  .soundDot[data-on="1"] {
+    opacity: 0.85;
+  }
+}

@@ -1,0 +1,224 @@
+.section {
+  padding-block: clamp(4rem, 12vh, 9rem) clamp(4.5rem, 13vh, 10rem);
+  position: relative;
+  overflow: clip;
+}
+
+/* One bar of overprint when the two voices meet. Earned, and never repeated. */
+.flash {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 3;
+  mix-blend-mode: screen;
+}
+
+.flash[data-flash="1"] {
+  animation: flash calc(var(--beat-ms) * 2ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes flash {
+  0% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.head {
+  padding-bottom: clamp(1.75rem, 5vh, 3rem);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 118%;
+  text-transform: uppercase;
+  font-size: clamp(2.1rem, 8vw, 6.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--fg);
+  margin: 0 0 clamp(1.25rem, 3vh, 2rem);
+  transition: color calc(var(--beat-ms) * 1ms) linear;
+}
+
+.section[data-locked="1"] .title {
+  color: var(--accent);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.25rem, 3vh, 2rem);
+  padding-top: clamp(1.25rem, 3vh, 2rem);
+}
+
+.readouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1.25rem, 4vw, 3rem);
+}
+
+.readout {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.readoutKey {
+  font-family: var(--font-machine);
+  font-size: 0.5625rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.readoutValue {
+  font-family: var(--font-machine);
+  font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.section[data-locked="1"] .readoutValue {
+  color: var(--accent);
+}
+
+/* The fader is the keyboard path into the same control as the drag. */
+.fader {
+  display: grid;
+  gap: 0.55rem;
+  max-width: 26rem;
+}
+
+.faderInput {
+  appearance: none;
+  width: 100%;
+  height: 26px;
+  background: none;
+  cursor: ew-resize;
+}
+
+.faderInput::-webkit-slider-runnable-track {
+  height: 26px;
+  background: linear-gradient(
+    to bottom,
+    transparent calc(50% - 1px),
+    color-mix(in oklab, var(--color-legend) 45%, transparent) calc(50% - 1px),
+    color-mix(in oklab, var(--color-legend) 45%, transparent) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+}
+
+.faderInput::-moz-range-track {
+  height: 26px;
+  background: linear-gradient(
+    to bottom,
+    transparent calc(50% - 1px),
+    color-mix(in oklab, var(--color-legend) 45%, transparent) calc(50% - 1px),
+    color-mix(in oklab, var(--color-legend) 45%, transparent) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+}
+
+.faderInput::-webkit-slider-thumb {
+  appearance: none;
+  width: 4px;
+  height: 26px;
+  background: var(--brand-ink);
+  border: 0;
+  border-radius: 0;
+}
+
+.faderInput::-moz-range-thumb {
+  width: 4px;
+  height: 26px;
+  background: var(--brand-ink);
+  border: 0;
+  border-radius: 0;
+}
+
+.section[data-locked="1"] .faderInput::-webkit-slider-thumb {
+  background: var(--accent);
+}
+
+.section[data-locked="1"] .faderInput::-moz-range-thumb {
+  background: var(--accent);
+}
+
+.resolve {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 48ch;
+}
+
+.resolve p {
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: color-mix(in oklab, var(--fg) 80%, transparent);
+  margin: 0;
+}
+
+.locked {
+  opacity: 0;
+  transform: translate3d(0, 0.6em, 0);
+  transition:
+    opacity calc(var(--beat-ms) * 0.8ms) linear,
+    transform calc(var(--beat-ms) * 1ms) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.section[data-locked="1"] .locked {
+  opacity: 1;
+  transform: none;
+}
+
+.section[data-locked="1"] .unlocked {
+  display: none;
+}
+
+.reset {
+  justify-self: start;
+  background: none;
+  border: 1px solid var(--rule);
+  padding: 0.5rem 0.9rem;
+  color: var(--sub);
+  font-family: var(--font-machine);
+  font-size: var(--fs-legend);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color var(--resp) var(--resp-ease),
+    border-color var(--resp) var(--resp-ease);
+}
+
+.reset:hover,
+.reset:focus-visible {
+  color: var(--fg);
+  border-color: var(--fg);
+}
+
+@media (min-width: 900px) {
+  .controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  .stack {
+    display: grid;
+    gap: clamp(1.25rem, 3vh, 2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash[data-flash="1"] {
+    animation: none;
+  }
+  .locked {
+    transition: none;
+  }
+}

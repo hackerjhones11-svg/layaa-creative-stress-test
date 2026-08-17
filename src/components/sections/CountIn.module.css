@@ -1,0 +1,291 @@
+.section {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding-block: clamp(7rem, 15vh, 10.5rem) clamp(1.5rem, 4vh, 3rem);
+  overflow: clip;
+}
+
+/* The slack sits in one place — above the type — so the headline is anchored
+   to the foot of the page rather than floating in the middle of it. */
+.stage {
+  margin-top: auto;
+}
+
+.top {
+  padding-bottom: clamp(1.5rem, 5vh, 3.5rem);
+}
+
+.est {
+  display: none;
+}
+
+@media (min-width: 560px) {
+  .est {
+    display: inline;
+  }
+}
+
+.count {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  flex: none;
+}
+
+.count span {
+  font-family: var(--font-machine);
+  font-size: var(--fs-legend);
+  letter-spacing: 0.2em;
+  color: var(--sub);
+  opacity: 0.28;
+  transition: opacity 60ms linear, color 60ms linear;
+}
+
+.count span[data-on="1"] {
+  opacity: 1;
+  color: var(--accent);
+}
+
+.headline {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.1rem, 0.6vh, 0.5rem);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  color: var(--fg);
+}
+
+.small {
+  font-size: clamp(2.6rem, 10.5vw, 8.4rem);
+  font-variation-settings: "wdth" 112;
+}
+
+/* Measured, not guessed: at this width axis the word is 5.164em wide, so this
+   size lands its last stem exactly on the right edge of the viewport. The type
+   is setting the measure, rather than sitting inside one. */
+.mega {
+  font-size: 18.6vw;
+  letter-spacing: -0.055em;
+  margin-left: -0.02em;
+  white-space: nowrap;
+  font-variation-settings: "wdth" 118;
+}
+
+.word {
+  display: inline-block;
+  clip-path: inset(0 0 108% 0);
+  transform: translate3d(0, 0.14em, 0);
+  will-change: clip-path, transform;
+}
+
+.word[data-landed="1"] {
+  clip-path: inset(0 0 -12% 0);
+  transform: none;
+  transition:
+    clip-path calc(var(--beat-ms) * 0.62ms) cubic-bezier(0.16, 1, 0.3, 1),
+    transform calc(var(--beat-ms) * 0.62ms) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* A travelling wave through the last word: each letter is a sample point. */
+.letter {
+  display: inline-block;
+  transform: translateY(calc(sin((var(--phase) - var(--i) * 0.085) * 1turn) * -0.022em));
+}
+
+.scope {
+  flex: 1 1 auto;
+  height: clamp(2.6rem, 6.2vw, 5.2rem);
+  min-width: 0;
+  opacity: 0;
+  transition: opacity calc(var(--beat-ms) * 1ms) linear;
+}
+
+.scope[data-landed="1"] {
+  opacity: 1;
+}
+
+.foot {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.25rem, 3vh, 2rem);
+  align-items: end;
+  padding-top: clamp(1.5rem, 3.5vh, 2.5rem);
+}
+
+.blurb {
+  font-family: var(--font-voice);
+  font-style: italic;
+  font-weight: 300;
+  font-size: var(--fs-lead);
+  line-height: 1.32;
+  letter-spacing: -0.012em;
+  color: var(--fg);
+  max-width: 30ch;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.blurb b {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.82em;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+.key {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.keyItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-machine);
+  font-size: var(--fs-legend);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.keyBars {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  height: 11px;
+}
+
+.keyBars i {
+  width: 2px;
+  background: var(--brand-ink);
+}
+
+.keyBars i:nth-child(1) {
+  height: 40%;
+}
+.keyBars i:nth-child(2) {
+  height: 100%;
+}
+.keyBars i:nth-child(3) {
+  height: 62%;
+}
+
+.keyLine {
+  width: 22px;
+  height: 11px;
+  border-bottom: 1.5px solid var(--color-audience);
+  border-radius: 0 0 11px 11px;
+}
+
+.cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  justify-self: start;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--font-machine);
+  font-size: var(--fs-legend);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sub);
+  transition: color var(--resp) var(--resp-ease);
+}
+
+.cue:hover,
+.cue:focus-visible {
+  color: var(--fg);
+}
+
+.cueTick {
+  width: 26px;
+  height: 1px;
+  background: currentColor;
+  position: relative;
+}
+
+.cueTick::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -3px;
+  width: 1px;
+  height: 7px;
+  background: currentColor;
+  opacity: calc(0.35 + 0.65 * var(--env));
+}
+
+@media (min-width: 900px) {
+  .foot {
+    grid-template-columns: minmax(0, 1.1fr) auto auto;
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  .cue {
+    justify-self: end;
+  }
+}
+
+@media (max-width: 899px) {
+  /* Slack is split above and below the type rather than piling up in one
+     320px hole under the eyebrow. */
+  .stage {
+    margin-block: auto;
+  }
+
+  .line {
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  /* The scope gets its own full-width band instead of a 200px sliver. */
+  .scope {
+    flex-basis: 100%;
+    height: 3rem;
+    margin-block: 0.4rem 0.2rem;
+  }
+
+  .mega {
+    font-size: 18.3vw;
+  }
+
+  .key {
+    gap: 1.1rem;
+  }
+
+  .top {
+    padding-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word {
+    clip-path: none;
+    transform: none;
+  }
+  .scope {
+    opacity: 1;
+  }
+  .letter {
+    transform: none;
+  }
+  .cueTick::after {
+    opacity: 0.8;
+  }
+}

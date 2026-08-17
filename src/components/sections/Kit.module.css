@@ -1,0 +1,299 @@
+.section {
+  padding-block: clamp(4rem, 12vh, 9rem) clamp(4.5rem, 13vh, 10rem);
+}
+
+.head {
+  padding-bottom: clamp(1.5rem, 4vh, 2.5rem);
+}
+
+.opening {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  margin-bottom: clamp(2rem, 5vh, 3.25rem);
+}
+
+.intro {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 112%;
+  font-size: clamp(1.35rem, 3vw, 2.35rem);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  color: var(--fg);
+  max-width: 24ch;
+  margin: 0;
+  text-wrap: balance;
+}
+
+/* A key for the grid on the right of every row. */
+.key {
+  display: grid;
+  gap: 0.55rem;
+  align-content: end;
+  padding-bottom: 0.2rem;
+}
+
+.keyRow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-machine);
+  font-size: var(--fs-legend);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.keySwatch {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+.rack {
+  border-top: 1px solid var(--rule);
+}
+
+/* Dimming everything except the soloed strip — the rack behaves like a desk. */
+.rack[data-solo="1"] .strip:not([data-soloed="1"]) {
+  opacity: 0.32;
+}
+
+.strip {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 0 1rem;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  padding: clamp(0.95rem, 2.2vh, 1.5rem) 0;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity var(--resp) var(--resp-ease);
+}
+
+/* The select lamp on a channel. */
+.strip::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--gutter) * -0.42);
+  top: 50%;
+  width: 3px;
+  height: 0;
+  background: var(--accent);
+  transform: translateY(-50%);
+  transition: height var(--resp) var(--resp-ease);
+}
+
+.strip[data-soloed="1"]::before {
+  height: 62%;
+}
+
+.index {
+  font-family: var(--font-machine);
+  font-size: var(--fs-legend);
+  letter-spacing: 0.14em;
+  color: var(--sub);
+  padding-top: 0.4em;
+  transition: color var(--resp) var(--resp-ease);
+}
+
+.strip[data-soloed="1"] .index {
+  color: var(--accent);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.55rem 2rem;
+  align-items: baseline;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 108%;
+  text-transform: uppercase;
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  line-height: 0.98;
+  letter-spacing: -0.038em;
+  color: var(--fg);
+  margin: 0;
+  transition: font-variation-settings var(--resp) var(--resp-ease);
+}
+
+.strip[data-soloed="1"] .name {
+  font-variation-settings: "wdth" 122;
+}
+
+.line {
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: color-mix(in oklab, var(--fg) 70%, transparent);
+  margin: 0;
+  max-width: 42ch;
+}
+
+/* The space is reserved whether or not a strip is soloed, so hovering never
+   moves the rows underneath. */
+.detail {
+  font-family: var(--font-machine);
+  font-size: var(--fs-legend);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0;
+  min-height: 1.7em;
+  opacity: 0;
+  transform: translate3d(0, 0.3em, 0);
+  transition:
+    opacity var(--resp) var(--resp-ease),
+    transform var(--resp) var(--resp-ease);
+}
+
+.detail > span {
+  line-height: 1.7;
+}
+
+.strip[data-soloed="1"] .detail {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- The pattern ------------------------------------------------------- */
+
+.pattern {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 3px;
+  height: 26px;
+  align-self: center;
+}
+
+.cell {
+  background: color-mix(in oklab, var(--fg) 9%, transparent);
+  transition: background-color 70ms linear;
+}
+
+/* A step this strip plays on. */
+.cell[data-on="1"] {
+  background: color-mix(in oklab, var(--fg) 52%, transparent);
+}
+
+/* The playhead is passing over it right now. */
+.cell[data-hit="1"] {
+  background: color-mix(in oklab, var(--fg) 22%, transparent);
+}
+
+.cell[data-on="1"][data-hit="1"] {
+  background: var(--accent);
+}
+
+.strip[data-soloed="1"] .cell[data-on="1"] {
+  background: var(--brand-ink);
+}
+
+.strip[data-soloed="1"] .cell[data-on="1"][data-hit="1"] {
+  background: var(--accent);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: clamp(1.5rem, 4vh, 2.5rem);
+}
+
+@media (min-width: 900px) {
+  .opening {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  /* The rack owns the columns and every strip borrows them through subgrid, so
+     the name column is sized once by the longest name and every row lines up.
+     Name and description share a baseline. */
+  .rack {
+    display: grid;
+    grid-template-columns: 3.5rem auto minmax(0, 1fr) 15rem;
+    column-gap: clamp(1.5rem, 3vw, 3rem);
+  }
+
+  .strip {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-template-rows: auto auto;
+    row-gap: 0.4rem;
+    align-items: baseline;
+  }
+
+  .body {
+    display: contents;
+  }
+
+  .index {
+    grid-column: 1;
+    grid-row: 1;
+    padding-top: 0;
+  }
+
+  .name {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .line {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .detail {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .pattern {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+    align-self: center;
+    height: 32px;
+  }
+}
+
+@media (max-width: 899px) {
+  .pattern {
+    height: 18px;
+    margin-top: 0.5rem;
+  }
+
+  /* There is no hover on touch, so the deliverables are simply always on —
+     which also fills the space the desktop layout reserves for them. */
+  .detail {
+    opacity: 1;
+    transform: none;
+    color: var(--sub);
+  }
+
+  .strip[data-soloed="1"] .detail {
+    color: var(--accent);
+  }
+
+  /* Stacked, not side by side — the two labels are 563px wide together. */
+  .key {
+    align-content: start;
+    gap: 0.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell {
+    transition: none;
+  }
+}

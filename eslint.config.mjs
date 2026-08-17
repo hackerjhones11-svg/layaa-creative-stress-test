@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Scratch space belonging to tooling, not to this project.
+    ".remember/**",
+    ".playwright-mcp/**",
   ]),
 ]);
 

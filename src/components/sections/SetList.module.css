@@ -1,0 +1,215 @@
+.section {
+  padding-block: clamp(4rem, 12vh, 9rem) clamp(4.5rem, 13vh, 10rem);
+  position: relative;
+}
+
+.head {
+  padding-bottom: clamp(2rem, 5vh, 3.25rem);
+}
+
+.list {
+  border-top: 1px solid var(--rule);
+}
+
+.row {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* A scan line runs the width of the row — one bar, left to right. */
+.row::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 1px;
+  width: 100%;
+  background: var(--brand-ink);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform calc(var(--beat-ms) * 0.7ms) cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.row[data-active="1"]::after {
+  transform: scaleX(1);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 0.75rem 1rem;
+  align-items: center;
+  padding: clamp(0.9rem, 2.2vh, 1.4rem) 0;
+  position: relative;
+  z-index: 1;
+}
+
+.index {
+  font-family: var(--font-machine);
+  font-size: var(--fs-legend);
+  letter-spacing: 0.14em;
+  color: var(--sub);
+  align-self: start;
+  padding-top: 0.35em;
+  transition: color var(--resp) var(--resp-ease);
+}
+
+.row[data-active="1"] .index {
+  color: var(--accent);
+}
+
+.titleBlock {
+  display: grid;
+  gap: 0.28rem;
+  min-width: 0;
+}
+
+.client {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 108%;
+  text-transform: uppercase;
+  font-size: clamp(1.45rem, 3.1vw, 2.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.042em;
+  color: var(--fg);
+  transition: font-variation-settings var(--resp) var(--resp-ease);
+}
+
+.row[data-active="1"] .client {
+  font-variation-settings: "wdth" 120;
+}
+
+.sub,
+.result {
+  font-family: var(--font-machine);
+  font-size: var(--fs-legend);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  grid-area: 2 / 1;
+  transition: opacity var(--resp) var(--resp-ease);
+}
+
+/* The discipline and the outcome share one slot, so the row never changes
+   height when it is read. */
+.sub {
+  color: var(--sub);
+}
+
+.result {
+  color: var(--brand-ink);
+  opacity: 0;
+}
+
+.row[data-active="1"] .sub {
+  opacity: 0;
+}
+
+.row[data-active="1"] .result {
+  opacity: 1;
+}
+
+.art {
+  height: 2.6rem;
+  opacity: 0.4;
+  transition: opacity var(--resp) var(--resp-ease);
+}
+
+.row[data-active="1"] .art {
+  opacity: 1;
+}
+
+.meta {
+  display: flex;
+  gap: clamp(0.75rem, 2vw, 1.75rem);
+  align-items: baseline;
+  font-family: var(--font-machine);
+  font-size: var(--fs-legend);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--sub);
+  white-space: nowrap;
+}
+
+.runtime {
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+
+/* One caption for the whole list — it swaps as you read down it. */
+.caption {
+  display: grid;
+  gap: 0.6rem;
+  margin: clamp(1.75rem, 5vh, 3rem) 0 0;
+  padding-left: clamp(0rem, 3vw, 3.25rem);
+  max-width: 62ch;
+}
+
+.captionKey {
+  font-family: var(--font-machine);
+  font-size: var(--fs-legend);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.captionNote {
+  font-family: var(--font-voice);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(1.1rem, 2.1vw, 1.7rem);
+  line-height: 1.34;
+  letter-spacing: -0.015em;
+  color: color-mix(in oklab, var(--fg) 88%, transparent);
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-top: clamp(2rem, 5vh, 3rem);
+}
+
+@media (min-width: 900px) {
+  .line {
+    grid-template-columns: 3.5rem minmax(0, 26rem) minmax(0, 1fr) auto;
+    gap: 0 clamp(1.5rem, 3vw, 3rem);
+  }
+
+  .index {
+    align-self: center;
+    padding-top: 0;
+  }
+
+  .art {
+    height: 3.1rem;
+  }
+}
+
+@media (max-width: 899px) {
+  .art {
+    grid-column: 2;
+    height: 2.2rem;
+  }
+
+  .meta {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row::after {
+    transition: none;
+  }
+}

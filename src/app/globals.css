@@ -1,26 +1,303 @@
 @import "tailwindcss";
 
+/* ============================================================================
+   LAYAA — SESSION 001
+   Two inks and their overprint, printed on a lacquered petrol ground.
+   Every duration on this site derives from --beat-ms. Change the tempo,
+   and the whole page re-times itself.
+   ========================================================================= */
+
+@theme {
+  --color-petrol: #0b2a2f;
+  --color-chalk: #e4e9e4;
+  --color-brand: #ffb23f;
+  --color-audience: #ff5fa2;
+  --color-overprint: #ff4d2e;
+  /* Same hues, carried down to legible weights against chalk. */
+  --color-overprint-deep: #a52d0e;
+  --color-brand-deep: #9a6200;
+  --color-legend: #7fa6a8;
+  --color-legend-dark: #4c5c54;
+
+  --font-display: var(--font-archivo), "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-voice: var(--font-newsreader), "Newsreader", ui-serif, Georgia, serif;
+  --font-machine: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* --- Clock-driven custom properties ---------------------------------------
+   Registered so the browser treats them as numbers (no re-parse per frame)
+   and so they can be interpolated. Written by one rAF loop in lib/clock.ts. */
+
+@property --env {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --phase {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* 104 BPM: a walking tempo. Overwritten by the clock, and by the visitor. */
+  --beat-ms: 576.923;
+  --bpm: 104;
+
+  --env: 0; /* 1 at each beat onset, decaying to 0 */
+  --phase: 0; /* 0 → 1 across the current bar */
+
+  /* Response tier — never quantized, always immediate. */
+  --resp: 90ms;
+  --resp-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Polarity. Sections override these lines and everything follows. */
+  --bg: var(--color-petrol);
+  --fg: var(--color-chalk);
+  --sub: var(--color-legend);
+  --rule: color-mix(in oklab, var(--color-legend) 26%, transparent);
+  /* The overprint at whatever weight the current ground needs. Vermilion is
+     bright enough on petrol and far too light on chalk, so small type takes a
+     deeper mix of the same hue rather than a different colour. */
+  --accent: var(--color-overprint);
+  --brand-ink: var(--color-brand);
+
+  --gutter: clamp(1.15rem, 4vw, 4.5rem);
+
+  --fs-lead: clamp(1.05rem, 1.75vw, 1.5rem);
+  --fs-body: clamp(0.9375rem, 1.15vw, 1.125rem);
+  --fs-legend: 0.6875rem;
+
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+[data-polarity="chalk"] {
+  --bg: var(--color-chalk);
+  --fg: var(--color-petrol);
+  --sub: var(--color-legend-dark);
+  --rule: color-mix(in oklab, var(--color-petrol) 22%, transparent);
+  --accent: var(--color-overprint-deep);
+  --brand-ink: var(--color-brand-deep);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  min-width: 0;
+}
+
+html {
+  background: var(--color-petrol);
+  -webkit-tap-highlight-color: transparent;
+  /* The splices and tickers are deliberately wider than the viewport; nothing
+     on this page should ever produce a horizontal scrollbar. */
+  overflow-x: clip;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-petrol);
+  color: var(--color-chalk);
+  font-family: var(--font-display);
+  font-synthesis-weight: none;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-brand);
+  color: var(--color-petrol);
+}
+
+/* The marker replaces the system cursor only once JS has mounted it. */
+html[data-cursor="custom"],
+html[data-cursor="custom"] * {
+  cursor: none;
+}
+
+/* --- Focus: a visible bar line, not a rounded browser ring ----------------
+   The accent rather than the brand amber: amber is 1.46:1 against chalk, so a
+   focus ring drawn in it disappears on half the sections. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Skip past the transport's seven controls. */
+.skip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  transform: translateY(-120%);
+  background: var(--color-overprint);
+  color: #fff;
+  font-family: var(--font-machine);
+  font-size: var(--fs-legend);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.85rem 1.2rem;
+  text-decoration: none;
+  transition: transform var(--resp) var(--resp-ease);
+}
+
+.skip:focus-visible {
+  transform: none;
+  outline-offset: -6px;
+  outline-color: #fff;
+}
+
+/* ============================================================================
+   Type roles
+   ========================================================================= */
+
+.legend {
+  font-family: var(--font-machine);
+  font-size: var(--fs-legend);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.machine {
+  font-family: var(--font-machine);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.voice {
+  font-family: var(--font-voice);
+  font-style: italic;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  font-stretch: 112%;
+}
+
+/* ============================================================================
+   Layout scaffolding
+   ========================================================================= */
+
+.rail {
+  padding-inline: var(--gutter);
+  width: 100%;
+  margin-inline: auto;
+  max-width: 132rem;
+}
+
+.section {
+  position: relative;
+  background: var(--bg);
+  color: var(--fg);
+  isolation: isolate;
+}
+
+/* Content sits above the bar lines. */
+.layer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Every section opens with an index on the left and a note on the right. On
+   narrow screens they stack rather than each wrapping mid-phrase. */
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem 2rem;
+}
+
+@media (max-width: 599px) {
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+}
+
+/* Bar lines — a ruler, not a newspaper hairline grid. */
+.barlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .barlines {
+    display: block;
+  }
+}
+
+.barlines i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--rule);
+}
+
+.barlines i::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: 0;
+  width: 7px;
+  height: 1px;
+  background: var(--rule);
+}
+
+.barlines i::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  bottom: 0;
+  width: 7px;
+  height: 1px;
+  background: var(--rule);
+}
+
+/* ============================================================================
+   Tier 2 — quantized entrances
+   Scroll arms these; the clock fires them on the next eighth note.
+   ========================================================================= */
+
+[data-arm] {
+  --arm-delay: 0ms;
+  opacity: 0;
+  transform: translate3d(0, 0.7em, 0);
+}
+
+[data-arm][data-fired="1"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity calc(var(--beat-ms) * 0.5ms) linear var(--arm-delay),
+    transform calc(var(--beat-ms) * 0.9ms) cubic-bezier(0.16, 1, 0.3, 1) var(--arm-delay);
+}
+
+/* ============================================================================
+   Reduced motion — collapse tiers 1–3, keep tier 4.
+   ========================================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  [data-arm] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
